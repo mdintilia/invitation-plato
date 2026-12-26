@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2354e3">
+<meta name="description" content="Une invitation à découvrir en ouvrant l’enveloppe.">
+<title>Plato · Une invitation pour toi</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232448fe'/%3E%3Cpath fill='white' d='M4 10Q4 8 6 8H26Q28 8 28 10V22Q28 24 26 24H6Q4 24 4 22Z'/%3E%3Cpath fill='none' stroke='%232448fe' stroke-width='2' d='M3 9L16 18L29 9'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Nunito;src:url('nunito.woff2') format('woff2');font-weight:700 1000;font-display:swap}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#2046d7}
+body{color:white;font-family:Nunito,'Trebuchet MS',Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;background:none;padding:0;border:0;touch-action:manipulation}
+button:focus{outline:none}
+button:focus-visible .hint,.close:focus-visible{outline:3px solid #fff;outline-offset:6px;border-radius:20px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+.scene{
+  --ease:cubic-bezier(.36,.03,.19,1);
+  --w:min(55vw,88svh,52rem);
+  position:relative;display:grid;place-items:center;isolation:isolate;
+  min-height:100vh;min-height:100svh;height:100dvh;
+  overflow:hidden;overflow:clip;
+  background:
+    radial-gradient(ellipse at 50% 45%,#53e4ff 0%,#22adff 22%,#1280fb80 46%,#1766f000 75%),
+    linear-gradient(165deg,#1958e6 0%,#116cf1 36%,#2d43dc 78%,#3722bf 100%);
+}
+.rays,.rays:after,.pattern,.toys,.sparks,.confetti{position:absolute;inset:0;pointer-events:none}
+.rays{
+  background:repeating-conic-gradient(from 2deg at 50% 50%, #aeedff22 0deg 7deg,transparent 7.3deg 17.99deg);
+  mask-image:radial-gradient(closest-side,black 30%,transparent 100%);
+}
+.pattern{width:100%;height:100%;opacity:.16;mask-image:radial-gradient(ellipse,transparent 28%,#000 85%)}
+.toy{
+  position:absolute;aspect-ratio:1;width:min(12vw,20svh,12.5rem);
+  background-image:url('jeux.png');background-size:200% 200%;background-repeat:no-repeat;
+  filter:drop-shadow(0 .8rem .7rem #00138f5c);transform:translate(-50%,-50%) rotate(var(--angle));
+  animation:float 5.5s ease-in-out infinite alternate;
+}
+.pool{left:15%;top:23%;background-position:0 0;--angle:4deg}
+.dice{left:85%;top:24%;background-position:100% 0;--angle:-4deg;animation-delay:-4s}
+.cards{left:14%;top:77%;background-position:0 100%;--angle:-17deg;animation-delay:-3.2s;width:min(13.5vw,22svh,14rem)}
+.basket{left:86%;top:76%;background-position:100% 100%;--angle:-9deg;animation-delay:-1.3s}
+@keyframes float{to{transform:translate(-50%,calc(-50% - 1.25svh)) rotate(calc(var(--angle) + 8deg))}}
+.sparks i{
+  position:absolute;display:block;width:clamp(9px,1.35vmin,16px);aspect-ratio:1;
+  background:white;clip-path:polygon(50% 0,64% 35%,100% 50%,64% 65%,50% 100%,36% 65%,0 50%,36% 35%);
+  transform:translate(-50%,-50%) rotate(var(--r,0deg));animation:twinkle 2.4s ease-in-out infinite alternate;
+}
+.sparks .gold{background:linear-gradient(120deg,#fffbc5,#ffdf40 59%,#ffa013);width:clamp(20px,4vmin,40px);animation-delay:-1.5s}
+.sparks .blue{background:#78faff;width:clamp(14px,2.4vmin,28px);animation-delay:-.65s}
+@keyframes twinkle{0%{scale:.85;opacity:.76}100%{scale:1.04;opacity:1}}
+.stage{
+  width:var(--w);aspect-ratio:25/16;position:relative;
+  container-type:inline-size;top:1.3%;--space:clamp(1.5rem,5.9svh,4.4rem);
+}
+.title{
+  margin:0;position:absolute;bottom:calc(100% + var(--space) * .78);
+  left:0;right:0;display:flex;align-items:center;justify-content:center;gap:.18em;
+  font-size:11.2cqw;line-height:1;font-weight:1000;letter-spacing:-.017em;
+  filter:drop-shadow(0 .047em 0 #1251c283) drop-shadow(0 .08em .15em #0e4db455);
+  transition:opacity .32s .79s,transform .52s var(--ease) .75s;
+}
+.title svg{width:1.04em}
+.title span{padding-right:.06em}
+.mail{
+  position:absolute;inset:0;isolation:isolate;transform-origin:center;
+  transition:transform 1.04s var(--ease) .19s;
+}
+.base,.pocket,.flap,.cover,.lining,.trigger{position:absolute;inset:0}
+.base{
+  z-index:1;border-radius:4cqw;
+  background:linear-gradient(180deg,#6592de,#b9dbff 75%,#c2deff);
+  box-shadow:0 .73cqw 0 #7da8f4,0 1.16cqw 0 #486de0,
+             0 2cqw 1.5cqw #00158947,0 4cqw 5cqw -1cqw #09107c63;
+}
+.pocket{z-index:3;pointer-events:none;filter:drop-shadow(0 -.32cqw .38cqw #3260b759)}
+.flap{
+  z-index:4;transform-origin:50% 0;transform-style:preserve-3d;
+  transform:perspective(190cqw) rotateX(0);
+  transition:transform .75s var(--ease) .47s,z-index 0s .86s;
+  pointer-events:none;
+}
+.cover,.lining{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.lining{transform:rotateX(180deg) scaleY(-1);filter:drop-shadow(0 1.5cqw 1.8cqw #0318a444)}
+.cover>svg{
+  filter:drop-shadow(0 .62cqw 0 #a3c4ff)
+  drop-shadow(0 .66cqw .5cqw #003ebb4a)
+  drop-shadow(0 1.62cqw 1.15cqw #1651ad30);
+}
+.pin{
+  position:absolute;left:37.5%;width:25%;aspect-ratio:1;top:34%;
+  display:grid;place-items:center;border-radius:50%;
+  background:linear-gradient(150deg,#fffff6 12%,#f4fcff 54%,#b4d7ff);
+  box-shadow:0 .64cqw 0 #88a6fa,0 1.23cqw .47cqw #244cbb52,0 2cqw 2cqw #0d3ca542;
+  transition:transform .32s cubic-bezier(.27,1.7,.54,1);
+}
+.pin:before{
+  content:"";inset:7.6%;position:absolute;border-radius:50%;
+  background:linear-gradient(165deg,#56daff,#148aff 38%,#244cf5 75%,#3e2be6);
+  box-shadow:inset 0 .4cqw .54cqw #1d5fe38c,inset 0 -.72cqw .16cqw #271bc852,0 .2cqw .2cqw white;
+}
+.pin:after{
+  content:"";inset:10% 16% 51% 17%;position:absolute;
+  background:linear-gradient(180deg,#fff5,#fff0);
+  border-radius:50% 50% 46% 46% / 80% 80% 25% 25%;
+}
+.pin svg{width:66%;z-index:1;filter:drop-shadow(0 .55cqw .12cqw #193eb4ba)}
+.badge{
+  position:absolute;right:-3%;top:-6%;width:13.9%;aspect-ratio:1;
+  border-radius:50%;display:grid;place-items:center;font-size:8.1cqw;
+  font-weight:1000;
+  border:.73cqw solid white;
+  background:radial-gradient(ellipse at 36% 16%,#ff8276 1%,#ff3547 45%,#f20a40 76%,#cc0045);
+  box-shadow:0 .55cqw 0 #a3bdff,0 1.1cqw .95cqw #0024b052,inset 0 -.5cqw 0 #bd084849;
+  text-shadow:0 .28cqw #a517354d;
+  z-index:5;pointer-events:none;transition:opacity .24s .9s,transform .35s cubic-bezier(.32,1.6,.47,1) .89s;
+}
+.open .badge{opacity:0;transform:scale(.3);transition:opacity .18s,transform .21s}
+.trigger{
+  z-index:6;display:block;width:109%;height:111%;top:-7%;left:-4.5%;
+  transition:visibility 0s .87s;
+}
+.hint{
+  position:absolute;left:50%;top:calc(96.4% + var(--space));
+  transform:translateX(-50%);white-space:nowrap;display:flex;gap:.54em;align-items:center;
+  font-size:clamp(1.05rem,3.2svh,1.7rem);font-weight:900;letter-spacing:-.02em;
+  filter:drop-shadow(0 2px 1px #0e27aa9c);
+  transition:opacity .35s .84s,transform .44s var(--ease) .85s;
+}
+.hint svg{width:1.32em;animation:tap 2.5s ease-in-out infinite}
+@keyframes tap{0%,16%,32%,100%{transform:translateY(0)}8%,24%{transform:translateY(-.17em)}}
+.card{
+  position:absolute;z-index:2;inset:3% 3.8% 2.4%;outline:none;border-radius:3.3cqw;
+  background:linear-gradient(155deg,#fff 22%,#effaff 80%,#c8e3ff);
+  box-shadow:0 0 1cqw #06297e55;transition:transform .66s var(--ease),box-shadow .55s;
+  text-align:center;
+}
+.card:before{content:"";position:absolute;inset:1.8cqw;border:.4cqw dashed #bddcff;border-radius:2.4cqw}
+.message{
+  position:absolute;inset:0 0 4%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.message h2{
+  margin:0;color:#122b69;font-size:10cqw;line-height:1.1;font-weight:1000;
+  letter-spacing:-.018em;
+}
+.message h2 span{
+  font-size:1.64em;display:block;color:#1466f4;line-height:1.04;letter-spacing:-.01em;
+  filter:drop-shadow(0 .48cqw 0 #bed5ff);
+}
+.message h2 span::selection,.message h2::selection{background:#addbff}
+.lightning{width:19cqw;filter:drop-shadow(0 .38cqw 0 #ffae00);margin-bottom:1.33cqw}
+.close{
+  z-index:5;position:absolute;top:calc(100% + 3.7svh);left:50%;
+  font-size:clamp(1.07rem,2.67svh,1.48rem);font-weight:800;line-height:1.1;white-space:nowrap;
+  border-radius:4rem;padding:.53em 1em;display:flex;align-items:center;gap:.48em;
+  transform:translate(-50%,.5rem);visibility:hidden;opacity:0;
+  transition:visibility 0s .2s,opacity .2s,transform .2s;
+}
+.close svg{width:1.1em}
+.open .title{opacity:0;transform:scale(.83) translateY(-4cqw);transition:opacity .23s,transform .31s var(--ease)}
+.open .trigger{visibility:hidden;pointer-events:none;transition-delay:.28s}
+.open .hint{opacity:0;transform:translate(-50%,.7rem);transition-delay:0s}
+.open .mail{transform:translateY(23.6%) scale(.87);transition-duration:1.09s;transition-delay:.04s}
+.open .flap{
+  transform:perspective(190cqw) rotateX(180deg);
+  z-index:1;transition-delay:.05s,.365s;
+}
+.open .card{
+  transform:translateY(-76%);box-shadow:0 -.13cqw .28cqw #084aea38,0 1.3cqw 2.8cqw #083a9759;
+  transition-duration:.81s;transition-delay:.5s;
+}
+.open .close{
+  transform:translate(-50%,0);visibility:visible;opacity:1;
+  transition:visibility 0s 1.02s,opacity .35s 1.02s,transform .43s var(--ease) 1.02s;
+}
+.confetti{z-index:8;overflow:hidden}
+.confetti i{display:block;position:absolute;top:42%;left:50%;width:clamp(5px,.83vmin,11px);aspect-ratio:.49;border-radius:2px;opacity:0}
+@media(hover:hover){
+  .stage:not(.open) .mail:has(.trigger:hover) .pin{transform:scale(1.07) rotate(-5deg)}
+  .close:hover{background:#0815a940}
+}
+@media(max-aspect-ratio:6/5){
+  .scene{--w:min(69vw,83svh,48rem)}
+  .toy{width:14vw}
+  .pool,.cards{left:11%}
+  .dice,.basket{left:89%}
+  .pool,.dice{top:16%}
+  .cards,.basket{top:84%}
+}
+@media(max-aspect-ratio:4/5){
+  .scene{--w:83vw}
+  .stage{--space:clamp(1.7rem,5.7svh,4rem);top:1.6%}
+  .title{font-size:15cqw}
+  .hint{font-size:clamp(1rem,5.2vw,1.65rem)}
+  .toy{width:20vw}
+  .pool{top:15%;left:15%}
+  .dice{top:11%;left:84%;width:18vw}
+  .cards{top:88%;left:17%;width:23vw}
+  .basket{top:84%;left:85%}
+  .sparks i:nth-child(1){left:30%!important;top:15%!important}
+  .sparks i:nth-child(3),.sparks i:nth-child(5),.sparks i:nth-child(10){display:none}
+  .sparks i:nth-child(6){top:90%!important;left:34%!important}
+  .sparks i:nth-child(13){top:90%!important;left:70%!important}
+  .open .mail{transform:translateY(25%) scale(.95)}
+}
+@media(max-aspect-ratio:3/5){
+  .scene{--w:85vw}
+  .toy{width:23vw}
+  .pool{top:16%}
+  .dice{top:13%;width:21vw}
+  .cards{top:86%;width:26vw}
+  .basket{top:83%;width:22vw}
+  .open .mail{transform:translateY(29%) scale(1)}
+}
+@media(max-height:500px){
+  .scene{--w:min(54vw,83svh)}
+  .stage{--space:5.2svh;top:.3%}
+  .hint{font-size:1rem}
+  .close{top:calc(100% + 2.8svh);font-size:1rem}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <pattern id="tiles" width="290" height="254" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)">
+    <g fill="none" stroke="#96dfff" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+      <g transform="translate(40 43) rotate(-12)">
+        <rect x="-18" y="-18" width="36" height="36" rx="8"/>
+        <path stroke-width="6" d="M-9-9h.1 M0 0h.1 M9 9h.1"/>
+      </g>
+      <circle cx="181" cy="104" r="13"/>
+      <path d="M191 202l20 20m0-20-20 20M111 24h21m-10.5-10.5v21M39 145h22m-11-11v22"/>
+      <path d="M206 14l8 13 15 3-10 11 1 16-14-6-14 6 2-16-11-11 16-3Z"/>
+      <g transform="translate(101 219) rotate(26)"><path d="M-23 8L-19-9Q-17-15-9-15H10Q18-15 20-8L23 9Q22 21 9 9H-10Q-23 21-23 8ZM-12-3H-4M-8-7V1M8-1H8.1M14-6H14.1"/></g>
+      <path d="M266 123l-19 25h11l-5 18 21-26h-12ZM102 90l24 12-24 13Z"/>
+    </g>
+  </pattern>
+  <linearGradient id="top" x1="0" x2="0" y1="0" y2="1">
+    <stop stop-color="#fff"/><stop offset=".52" stop-color="#f6fcff"/>
+    <stop offset=".95" stop-color="#deedff"/><stop offset="1" stop-color="#c5e0ff"/>
+  </linearGradient>
+  <linearGradient id="inside" x1="0" x2="0" y1="0" y2="1">
+    <stop stop-color="#6e9aee"/><stop offset=".1" stop-color="#a9d2fc"/><stop offset="1" stop-color="#effaff"/>
+  </linearGradient>
+  <linearGradient id="left" x1="0" x2="1" y1=".57" y2=".24">
+    <stop stop-color="#e6f5ff"/><stop offset=".42" stop-color="#c2dbff"/><stop offset="1" stop-color="#82a8f3"/>
+  </linearGradient>
+  <linearGradient id="right" x1="1" x2="0" y1=".57" y2=".24">
+    <stop stop-color="#daefff"/><stop offset=".42" stop-color="#b2cfff"/><stop offset="1" stop-color="#749dee"/>
+  </linearGradient>
+  <linearGradient id="bottom" x1="0" x2="0" y1="0" y2="1">
+    <stop stop-color="#cfe4ff"/><stop offset=".29" stop-color="#eef9ff"/><stop offset=".67" stop-color="#e3f2ff"/>
+    <stop offset=".96" stop-color="#cce4ff"/><stop offset="1" stop-color="#b7d4ff"/>
+  </linearGradient>
+  <filter id="foldShade" x="-10%" y="-15%" width="120%" height="130%">
+    <feDropShadow dx="0" dy="-2.7" stdDeviation="3" flood-color="#3c74cd" flood-opacity=".28"/>
+  </filter>
+  <path id="flapShape" d="M3 17Q9 0 27 0H573Q592 0 597 17Q599 27 578 43L333 220Q300 243 267 220L22 43Q1 27 3 17Z"/>
+  <path id="bottomShape" d="M5 374L262 176Q300 148 338 176L595 374Q589 384 574 384H26Q11 384 5 374Z"/>
+</defs>
+</svg>
+<main class="scene">
+  <div class="rays" aria-hidden="true"></div>
+  <svg class="pattern" aria-hidden="true"><rect width="100%" height="100%" fill="url(#tiles)"/></svg>
+  <div class="toys" aria-hidden="true">
+    <i class="toy pool"></i><i class="toy dice"></i><i class="toy cards"></i><i class="toy basket"></i>
+  </div>
+  <div class="sparks" aria-hidden="true">
+    <i class="gold" style="left:25%;top:14%;--r:11deg"></i>
+    <i style="left:27%;top:11%"></i>
+    <i class="blue" style="left:7%;top:46%"></i>
+    <i style="left:19%;top:65%"></i>
+    <i class="gold" style="left:8%;top:61%;--r:-12deg"></i>
+    <i class="blue" style="left:30%;top:85%"></i>
+    <i style="left:32%;top:87%"></i>
+    <i style="left:73%;top:13%"></i>
+    <i class="blue" style="left:69%;top:15%;--r:-9deg"></i>
+    <i class="gold" style="left:92%;top:43%"></i>
+    <i style="left:94%;top:40%"></i>
+    <i style="left:82%;top:56%"></i>
+    <i class="gold" style="left:74%;top:87%;--r:10deg"></i>
+    <i style="left:71%;top:84%"></i>
+  </div>
+  <section class="stage">
+    <h1 class="title">
+      <svg viewBox="0 0 86 90" aria-hidden="true">
+        <g transform="rotate(-9 43 45)">
+          <path fill="#fff" d="M36 5Q43 2 50 5L77 17Q83 20 83 27V61Q83 68 76 72L50 85Q43 88 36 85L10 72Q3 68 3 61V27Q3 20 10 17Z"/>
+          <path fill="#def2ff" d="M3 25L43 44V86Q40 86 36 84L10 72Q3 68 3 61Z"/>
+          <path fill="#b9e3ff" d="M83 25L43 44V86Q46 86 50 84L76 72Q83 68 83 61Z"/>
+          <path d="M4 24L43 43 82 24M43 43V86" fill="none" stroke="#fff" stroke-width="3"/>
+          <g fill="#1779fa">
+            <path d="M42 12C18 12 13 27 36 31L46 36 45 31C72 30 68 12 42 12Z"/>
+            <g transform="matrix(1 .46 0 1 15 43)"><ellipse rx="4.7" ry="5.6"/><ellipse cx="16" cy="15" rx="4.7" ry="5.6"/></g>
+            <g transform="matrix(1 -.46 0 1 56 54)"><ellipse rx="4.4" ry="5.5"/><ellipse cy="15" rx="4.4" ry="5.5"/><ellipse cx="16" rx="4.4" ry="5.5"/><ellipse cx="16" cy="15" rx="4.4" ry="5.5"/></g>
+          </g>
+          <g fill="white"><ellipse cx="33" cy="22" rx="2.8" ry="2.1"/><ellipse cx="42" cy="22" rx="2.8" ry="2.1"/><ellipse cx="51" cy="22" rx="2.8" ry="2.1"/></g>
+        </g>
+      </svg>
+      <span>Plato</span>
+    </h1>
+    <div class="mail">
+      <div class="base" aria-hidden="true"></div>
+      <div class="flap" aria-hidden="true">
+        <div class="lining">
+          <svg viewBox="0 0 600 384"><path d="M25 0H575L333 220Q300 243 267 220Z" fill="url(#inside)"/></svg>
+        </div>
+        <div class="cover">
+          <svg viewBox="0 0 600 384">
+            <use href="#flapShape" fill="url(#top)"/>
+            <path d="M7 25Q11 31 23 40L267 216Q300 239 333 216L577 40Q589 31 593 25" stroke="#fcffff" stroke-width="4.3" fill="none"/>
+          </svg>
+          <div class="pin">
+            <svg viewBox="0 0 100 74">
+              <path d="M50 12C41 12 36 7 28 7C15 7 10 17 6 32L2 52C-1 67 11 74 22 64L34 53H66L78 64C89 74 101 67 98 52L94 32C90 17 85 7 72 7C64 7 59 12 50 12Z" fill="#fff"/>
+              <path d="M20 33H39M29.5 23.5V42.5" stroke="#2670f7" stroke-width="7.5" stroke-linecap="round"/>
+              <circle cx="66" cy="37" r="5.2" fill="#2a73ff"/><circle cx="78" cy="26.5" r="5.2" fill="#2a73ff"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <span class="badge" aria-hidden="true">1</span>
+      <article id="invitation" class="card" aria-hidden="true" aria-labelledby="question" tabindex="-1">
+        <div class="message">
+          <svg class="lightning" viewBox="0 0 122 67" aria-hidden="true">
+            <path d="M64 2Q65 0 69 0H84Q90 0 87 5L71 25H83Q88 25 84 30L45 64Q41 67 43 61L53 37H39Q34 37 37 32Z" fill="#ffda16"/>
+            <g fill="#ffcd18">
+              <path d="M13 21l12 9-16-3q-6-1-3-6t7 0M17 49l13-3-10 8q-8 3-3-5M110 9l-12 12 15-6q6-3 3-6t-6 0M105 40l-11-7 14 1q8 5-3 6"/>
+            </g>
+          </svg>
+          <h2 id="question">On joue à <span>Plato&#8239;?</span></h2>
+        </div>
+      </article>
+      <div class="pocket" aria-hidden="true">
+        <svg viewBox="0 0 600 384" style="overflow:hidden;border-radius:4cqw">
+          <path d="M0 26L300 244 92 384H0Z" fill="url(#left)"/>
+          <path d="M600 26L300 244 508 384H600Z" fill="url(#right)"/>
+          <use href="#bottomShape" fill="url(#bottom)" filter="url(#foldShade)"/>
+          <path d="M6 375L262 177Q300 149 338 177L594 375" fill="none" stroke="#fff" stroke-opacity=".86" stroke-width="3.7"/>
+        </svg>
+      </div>
+      <button class="trigger" type="button" aria-label="Ouvrir l’invitation" aria-controls="invitation" aria-expanded="false">
+        <span class="hint">
+          <svg viewBox="0 0 36 38" aria-hidden="true">
+            <g transform="rotate(-21 18 20)">
+              <path d="M10 19v-8a4.5 4.5 0 0 1 9 0v6c2.4-1.6 4.8-1.5 6.5 1 2.9-.5 6.5 1.2 6.5 4.8V27q0 10-10 10h-3q-5 0-8-4l-7.5-9Q1 20 5 18.5q2.2-1 5 .5" fill="#fff"/>
+              <path d="M7 11A7.5 7.5 0 0 1 22 11" stroke="white" fill="none" stroke-width="2.7" stroke-linecap="round"/>
+            </g>
+          </svg>Appuie pour ouvrir
+        </span>
+      </button>
+      <button class="close" type="button" aria-controls="invitation" tabindex="-1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="5" width="20" height="14" rx="3"/><path d="M3 7l7 5.5q2 1.6 4 0L21 7"/>
+        </svg>Refermer
+      </button>
+    </div>
+  </section>
+  <div class="confetti" aria-hidden="true"></div>
+</main>
+<script>
+const stage = document.querySelector('.stage');
+const openerButton = document.querySelector('.trigger');
+const closeButton = document.querySelector('.close');
+const card = document.querySelector('.card');
+const title = document.querySelector('.title');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const confetti = document.querySelector('.confetti');
+function burst(){
+  if(reduced.matches || !confetti.animate) return;
+  const colors=['#ffc315','#3affa3','#ff3868','#faffff','#6befff','#ff8a32'];
+  for(let i=0;i<38;i++){
+    const piece=document.createElement('i');
+    confetti.append(piece);
+    piece.style.backgroundColor = colors[i%colors.length];
+    const x=(i%2?1:-1)*(.13+.44*Math.random())*innerWidth;
+    const h=(.12+.32*Math.random())*innerHeight;
+    const spin=Math.random()*1080;
+    const frames=Array.from({length:31},(_,k)=>{
+      const t=k/30;
+      return {
+        opacity:Math.min(1,t*13,(1-t)*4),
+        transform:'translate('+x*(1-(1-t)**2)+'px,'+(h*4*t*(t-1)+innerHeight*.62*t*t)+'px) rotate('+spin*t+'deg) rotateY('+t*705+'deg)'
+      };
+    });
+    const flight=piece.animate(frames,{duration:1000+Math.random()*540,delay:555+Math.random()*135});
+    flight.onfinish=()=>piece.remove();
+  }
+}
+let focusTimer;
+function setOpen(open) {
+  clearTimeout(focusTimer);
+  stage.classList.toggle('open', open);
+  openerButton.setAttribute('aria-expanded', String(open));
+  openerButton.tabIndex = open ? -1 : 0;
+  closeButton.tabIndex = open ? 0 : -1;
+  card.setAttribute('aria-hidden', String(!open));
+  title.setAttribute('aria-hidden', String(open));
+  if(open)burst();else confetti.replaceChildren();
+  focusTimer = setTimeout(() => {
+    if (open && document.activeElement === closeButton) return;
+    (open ? card : openerButton).focus({preventScroll:true});
+  }, reduced.matches ? 0 : open ? 1220 : 1040);
+}
+openerButton.addEventListener('click', () => setOpen(true));
+closeButton.addEventListener('click', () => setOpen(false));
+document.addEventListener('keydown', event => {
+  if(event.key === 'Escape' && stage.classList.contains('open')) setOpen(false);
+});
+</script>
+</body>
+</html>
